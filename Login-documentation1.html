@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - API Documentation</title>
+    <style>
+        body { margin: 0; padding: 0; }
+        #opencollection-container { width: 100vw; height: 100vh; }
+    </style>
+    <link rel="stylesheet" href="https://cdn.opencollection.com/docs.css">
+    <script src="https://cdn.opencollection.com/docs.js"></script>
+</head>
+<body>
+    <div id="opencollection-container"></div>
+    <script>
+        const collectionData = "opencollection: 1.0.0\ninfo:\n  name: Login\nitems:\n  - info:\n      name: login\n      type: http\n      seq: 1\n    http:\n      method: POST\n      url: '{{tenant}}fusion/core/rest/0/auth/token'\n      body:\n        type: json\n        data: |-\n          {\n              \"username\": \"dinesh.ramakrishnan@exterro.com\",\n              \"password\": \"Exterro-123\",\n              \"reCreateUser\": \"true\",\n              \"gatewaytype\": \"integration user\",\n              \"extendedSession\": \"true\"\n          }\n      auth: inherit\n    runtime:\n      scripts:\n        - type: after-response\n          code: |-\n            test(\"Status code is 200\", function () {\n                expect(res.getStatus()).to.equal(200);\n            });\n      assertions:\n        - expression: '200'\n          operator: eq\n          value: '200'\n      actions:\n        - type: set-variable\n          phase: after-response\n          selector:\n            expression: res.body.access_token\n            method: jsonq\n          variable:\n            name: fusionauth1\n            scope: runtime\n    settings:\n      encodeUrl: true\n      timeout: 0\n      followRedirects: true\n      maxRedirects: 5\n  - info:\n      name: token re\n      type: http\n      seq: 2\n    http:\n      method: PUT\n      url: '{{tenant}}fusion/core/rest/0/auth/token/renew'\n      headers:\n        - name: fusionauth12\n          value: '{{fusionauth1}}'\n      auth: inherit\n    settings:\n      encodeUrl: true\n      timeout: 0\n      followRedirects: true\n      maxRedirects: 5\nrequest:\n  variables:\n    - name: tenant\n      value: https://qastagvrm.exterro.net/\nbundled: true\nextensions:\n  bruno:\n    ignore:\n      - node_modules\n      - .git\n    exportedAt: '2026-02-17T10:52:45.945Z'\n    exportedUsing: Bruno/3.0.2\n";
+        new window.OpenCollection({
+            target: document.getElementById('opencollection-container'),
+            opencollection: collectionData,
+            theme: 'light'
+        });
+    </script>
+</body>
+</html>
